@@ -1,14 +1,57 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <climits>
+#include <algorithm>
+
 using namespace std;
+
+const long long INF = LLONG_MAX;
 
 struct Edge {
     int to;
     int weight;
 };
+struct PathEdge{
+    int from;
+    int to;
+    int weight;
+};
 
-bool bellmanFord(const vector,vector,Edhe??& adj, int source, vector<long long>& dist, vector<int>& parent, vector<int>&parentW){
+bool bellmanFord(const vector<vector<Edge>>& adj, int source, vector<long long>& dist, vector<int>& parent, vector<int>&parentW){
+    int n = adj.size();
+
+    dist.assign(n,INF);
+    parent.assign(n,-1);
+    parentW.assign(n,0);
+
+    dist[source] = 0;
+
+    for(int i = 0; i < n - 1; i++){
+        for(int u = 0; u < n; u++){
+            for(const Edge& edge : adj[u]){
+                int v = edge.to;
+                int w = edge.weight;
+
+                if(dist[u] != INF && dist[u] + w < dist[v]){
+                    dist[v] = dist[u] + w;
+                    parent[v] = u;
+                    parentW[v] = w;
+                }
+            }
+        }
+    }
+    for(int u = 0; u < n; u++){
+        for(const Edge& edge : adj[u]){
+            int v = edge.to;
+            int w = edge.weight;
+
+            if(dist[u] != INF && dist[u] + w < dist[v]){
+                return false;
+            }
+        }
+    }
+    return true;
 
 }
 
@@ -82,6 +125,18 @@ int main() {
         adj[v].push_back({u, w});
     }
 
-    vector<PathEdge> edges = greedyOrder(adj, urgency, 0);
+    vector<PathEdge> edges = greedyRoute(adj, urgency, 0);
 
+    int totalTime = 0;
+
+    cout << "Delivery Route:\n";
+
+    for(const PathEdge& edge : edges){
+        cout << edge.from << " -> " << edge.to << " (" << edge.weight << " minutes) \n";
+
+        totalTime += edge.weight;
+    }
+    cout << "Total travel time: " << totalTime << " minutes\n";
+
+    return 0;
 }
